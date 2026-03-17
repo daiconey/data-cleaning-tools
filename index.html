@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Data Preprocessing Env</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* ターミナル風フォントとスクロールバー */
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&display=swap');
+        
+        body { background-color: #0d1117; color: #c9d1d9; }
+        .font-mono { font-family: 'Fira Code', monospace; }
+        
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0d1117; }
+        ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8b949e; }
+        
+        .highlight-cell {
+            animation: pulse-cyan 1.5s ease-out;
+        }
+
+        @keyframes pulse-cyan {
+            0% { background-color: rgba(56, 189, 248, 0.4); color: #fff; }
+            100% { background-color: transparent; }
+        }
+
+        .terminal-glow {
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-6 font-sans">
+
+    <div class="max-w-[1400px] mx-auto">
+        <!-- ヘッダー -->
+        <header class="mb-6 flex items-center justify-between border-b border-gray-800 pb-4">
+            <div>
+                <h1 class="text-3xl font-extrabold font-mono text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 tracking-tight flex items-center gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>
+                    Data Preprocessing Pipeline
+                </h1>
+                <p class="mt-1 text-sm text-gray-400 font-mono">>>> Initialize feature engineering & data cleansing module...</p>
+            </div>
+            <div class="text-right">
+                <button onclick="resetData()" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded text-sm font-mono text-gray-300 transition-colors">
+                    [System.Reset]
+                </button>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            
+            <!-- 左側：コントロールパネル -->
+            <div class="lg:col-span-1 flex flex-col gap-5">
+                
+                <!-- メトリクスパネル -->
+                <div class="bg-[#161b22] p-5 rounded-lg border border-gray-700 terminal-glow">
+                    <h2 class="text-xs font-mono text-gray-400 uppercase tracking-widest mb-4">Pipeline Metrics</h2>
+                    
+                    <!-- 綺麗度 -->
+                    <div class="mb-5">
+                        <div class="flex justify-between items-end mb-1">
+                            <span class="text-sm font-semibold text-gray-300">Data Purity</span>
+                            <span id="score-purity" class="text-xl font-mono text-cyan-400 font-bold">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 rounded-full h-2">
+                            <div id="bar-purity" class="bg-cyan-500 h-2 rounded-full transition-all duration-700" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- モデル精度予測 -->
+                    <div>
+                        <div class="flex justify-between items-end mb-1">
+                            <span class="text-sm font-semibold text-gray-300">Est. Model Accuracy</span>
+                            <span id="score-acc" class="text-xl font-mono text-green-400 font-bold">--%</span>
+                        </div>
+                        <div class="w-full bg-gray-800 rounded-full h-2">
+                            <div id="bar-acc" class="bg-green-500 h-2 rounded-full transition-all duration-700" style="width: 0%"></div>
+                        </div>
+                        <p class="text-[10px] text-gray-500 mt-2 font-mono">* Accuracy improves with proper encoding & scaling.</p>
+                    </div>
+                </div>
+
+                <!-- 処理パイプライン -->
+                <div class="bg-[#161b22] p-5 rounded-lg border border-gray-700 flex flex-col gap-2">
+                    <h2 class="text-xs font-mono text-gray-400 uppercase tracking-widest mb-2">Preprocessing Steps</h2>
+                    
+                    <div class="text-xs text-gray-500 mb-1 mt-2 font-mono">Phase 1: Cleansing</div>
+                    <button onclick="cleanseText()" class="w-full text-left px-3 py-2 bg-[#21262d] hover:bg-[#30363d] border border-gray-600 rounded transition-colors text-sm font-mono flex items-center justify-between group">
+                        <span>1. sanitize_strings()</span>
+                        <span class="text-gray-500 group-hover:text-cyan-400">→</span>
+                    </button>
+                    <button onclick="imputeMissing()" class="w-full text-left px-3 py-2 bg-[#21262d] hover:bg-[#30363d] border border-gray-600 rounded transition-colors text-sm font-mono flex items-center justify-between group">
+                        <span>2. SimpleImputer(strategy='mean')</span>
+                        <span class="text-gray-500 group-hover:text-cyan-400">→</span>
+                    </button>
+                    <button onclick="handleOutliers()" class="w-full text-left px-3 py-2 bg-[#21262d] hover:bg-[#30363d] border border-gray-600 rounded transition-colors text-sm font-mono flex items-center justify-between group text-rose-300 hover:text-rose-200">
+                        <span>3. remove_outliers(z_score > 3)</span>
+                        <span class="text-gray-500 group-hover:text-rose-400">→</span>
+                    </button>
+
+                    <div class="text-xs text-gray-500 mb-1 mt-3 font-mono">Phase 2: Feature Engineering</div>
+                    <button onclick="oneHotEncode()" class="w-full text-left px-3 py-2 bg-[#21262d] hover:bg-[#30363d] border border-blue-900/50 rounded transition-colors text-sm font-mono flex items-center justify-between group text-blue-300">
+                        <span>4. OneHotEncoder(cols=['Gender'])</span>
+                        <span class="text-gray-500 group-hover:text-blue-400">→</span>
+                    </button>
+                    <button onclick="standardScale()" class="w-full text-left px-3 py-2 bg-[#21262d] hover:bg-[#30363d] border border-purple-900/50 rounded transition-colors text-sm font-mono flex items-center justify-between group text-purple-300">
+                        <span>5. StandardScaler()</span>
+                        <span class="text-gray-500 group-hover:text-purple-400">→</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 右側：データ表示＆ログ -->
+            <div class="lg:col-span-3 flex flex-col gap-5">
+                <!-- データフレームプレビュー -->
+                <div class="bg-[#0d1117] rounded-lg border border-gray-700 overflow-hidden flex-grow flex flex-col shadow-xl">
+                    <div class="bg-[#161b22] px-4 py-2 border-b border-gray-700 flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <span class="text-red-500 text-lg">●</span>
+                            <span class="text-yellow-500 text-lg">●</span>
+                            <span class="text-green-500 text-lg">●</span>
+                            <h2 class="ml-2 font-mono text-sm text-gray-300">df.head() - Pandas DataFrame Preview</h2>
+                        </div>
+                        <span id="shape-info" class="text-xs font-mono text-gray-500 bg-gray-800 px-2 py-1 rounded">Shape: (0, 0)</span>
+                    </div>
+                    
+                    <div class="overflow-x-auto overflow-y-auto max-h-[500px]">
+                        <table class="min-w-full text-left border-collapse font-mono text-sm whitespace-nowrap">
+                            <thead id="table-head" class="bg-[#21262d] text-gray-400 text-xs uppercase sticky top-0 shadow-sm z-10">
+                                <!-- 動的生成 -->
+                            </thead>
+                            <tbody id="table-body" class="divide-y divide-gray-800">
+                                <!-- 動的生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ターミナルログ -->
+                <div class="bg-[#000000] rounded-lg border border-gray-700 h-48 flex flex-col shadow-inner relative overflow-hidden">
+                    <div class="absolute top-0 w-full h-1 bg-gradient-to-r from-transparent via-gray-700 to-transparent opacity-30"></div>
+                    <div id="terminal-output" class="p-4 overflow-y-auto font-mono text-xs space-y-1 flex-grow scroll-smooth">
+                        <!-- 動的生成 -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ----------------------------------------------------
+        // 1. データ定義
+        // ----------------------------------------------------
+        // ガチ勢向けにカテゴリ変数(Gender)や極端な外れ値を追加
+        const rawData = [
+            { id: 1, Name: '山田 太郎', Age: '28', Gender: 'M', Phone: '090-1234-5678', Sales: '1000' },
+            { id: 2, Name: '佐藤 花子', Age: '', Gender: 'F', Phone: '０８０１２３４５６７８', Sales: '2,000' }, 
+            { id: 3, Name: '鈴木 一郎', Age: '150', Gender: 'M', Phone: '070-9876-5432', Sales: '１５００' }, // 年齢外れ値
+            { id: 4, Name: '田中 義男', Age: '35', Gender: 'M', Phone: '090-1111-2222', Sales: '3000' },
+            { id: 5, Name: '高橋 メアリー', Age: null, Gender: 'Unknown', Phone: '０８０−３３３３−４４４４', Sales: '4000' }, // 欠損値
+            { id: 6, Name: '伊藤 健太', Age: '-5', Gender: 'M', Phone: '090-5555-6666', Sales: '5,500' }, // 異常値
+            { id: 7, Name: '渡辺 美咲', Age: '22', Gender: 'F', Phone: '08099998888', Sales: '２，５００' },
+            { id: 8, Name: 'Bob Smith', Age: '45', Gender: 'M', Phone: '080-1111-3333', Sales: '9999999' } // 売上外れ値
+        ];
+
+        let currentData = [];
+        let currentCols = [];
+        let modifiedCells = new Set(); 
+        
+        // パイプライン状態のフラグ
+        let state = {
+            sanitized: false,
+            imputed: false,
+            outliersRemoved: false,
+            encoded: false,
+            scaled: false
+        };
+
+        // ----------------------------------------------------
+        // 2. 初期化・描画
+        // ----------------------------------------------------
+        window.onload = () => resetData();
+
+        function resetData() {
+            currentData = JSON.parse(JSON.stringify(rawData));
+            currentCols = ['id', 'Name', 'Age', 'Gender', 'Phone', 'Sales'];
+            modifiedCells.clear();
+            state = { sanitized: false, imputed: false, outliersRemoved: false, encoded: false, scaled: false };
+            
+            document.getElementById('terminal-output').innerHTML = '';
+            sysLog('System initialized. Raw data loaded into Memory.', 'info');
+            renderTable();
+        }
+
+        function renderTable() {
+            // Header
+            const thead = document.getElementById('table-head');
+            thead.innerHTML = `<tr>${currentCols.map(col => `<th class="px-4 py-3 tracking-wider font-semibold border-b border-gray-700">${col}</th>`).join('')}</tr>`;
+
+            // Body
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+
+            currentData.forEach((row, rowIndex) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-[#1f2937] transition-colors';
+
+                currentCols.forEach(col => {
+                    const td = document.createElement('td');
+                    td.className = 'px-4 py-2 border-r border-gray-800/50 last:border-r-0 ';
+                    
+                    let val = row[col];
+                    
+                    // 値のフォーマットと色付け
+                    if (val === '' || val === null || val === undefined || Number.isNaN(val)) {
+                        td.innerHTML = '<span class="text-rose-500 bg-rose-900/30 px-1 rounded font-bold">NaN</span>';
+                    } else if (typeof val === 'number' && !Number.isInteger(val)) {
+                        // Float (Standardized)
+                        td.innerHTML = `<span class="text-purple-400">${val.toFixed(4)}</span>`;
+                    } else if (col === 'Gender_M' || col === 'Gender_F' || col === 'Gender_Unknown') {
+                        // One-hot values
+                        td.innerHTML = `<span class="${val === 1 ? 'text-blue-400' : 'text-gray-600'}">${val}</span>`;
+                    } else {
+                        const strVal = String(val);
+                        // 異常値や全角の検知（見た目用）
+                        if ((col === 'Age' && (parseInt(strVal) < 0 || parseInt(strVal) > 120)) || 
+                            (col === 'Sales' && parseInt(strVal.replace(/,/g,'')) > 1000000)) {
+                            td.innerHTML = `<span class="text-rose-400 font-bold">${strVal}</span>`;
+                        } else if (/[Ａ-Ｚａ-ｚ０-９−，]/.test(strVal)) {
+                            td.innerHTML = `<span class="text-amber-400">${strVal}</span>`; // 全角警告
+                        } else {
+                            td.textContent = strVal;
+                            td.className += 'text-gray-300';
+                        }
+                    }
+
+                    // ハイライトアニメーション
+                    if (modifiedCells.has(`${row.id || rowIndex}-${col}`)) {
+                        td.classList.add('highlight-cell');
+                    }
+
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+
+            // 1.5秒後にハイライトクラスを削除
+            setTimeout(() => {
+                document.querySelectorAll('.highlight-cell').forEach(el => el.classList.remove('highlight-cell'));
+                modifiedCells.clear();
+            }, 1500);
+
+            document.getElementById('shape-info').textContent = `Shape: (${currentData.length}, ${currentCols.length})`;
+            calcMetrics();
+        }
+
+        function sysLog(msg, type = 'normal') {
+            const terminal = document.getElementById('terminal-output');
+            const time = new Date().toISOString().split('T')[1].substring(0,8);
+            
+            let color = 'text-gray-300';
+            let prefix = '>';
+            if (type === 'success') { color = 'text-green-400'; prefix = '✔'; }
+            if (type === 'warn') { color = 'text-amber-400'; prefix = '⚠'; }
+            if (type === 'info') { color = 'text-cyan-400'; prefix = 'ℹ'; }
+            if (type === 'err') { color = 'text-rose-500'; prefix = '✖'; }
+
+            const line = document.createElement('div');
+            line.innerHTML = `<span class="text-gray-600">[${time}]</span> <span class="${color}">${prefix} ${msg}</span>`;
+            terminal.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        // ----------------------------------------------------
+        // 3. メトリクス計算 (ガチ勢向け演出)
+        // ----------------------------------------------------
+        function calcMetrics() {
+            if (currentData.length === 0) return;
+
+            let purityScore = 100;
+            let accuracyScore = 44; // ベース精度を少し上方修正
+
+            // 汚染度のチェック
+            currentData.forEach(row => {
+                if (!row.Age || isNaN(parseInt(row.Age))) purityScore -= 2; // 欠損
+                else if (parseInt(row.Age) < 0 || parseInt(row.Age) > 120) purityScore -= 3; // 異常値
+                
+                if (row.Phone && /[Ａ-Ｚａ-ｚ０-９−]/.test(String(row.Phone))) purityScore -= 1; // 全角
+                if (row.Sales && /[Ａ-Ｚａ-ｚ０-９，]/.test(String(row.Sales))) purityScore -= 1; // 全角/カンマ
+            });
+
+            purityScore = Math.max(0, purityScore);
+
+            // Accuracyは処理ステップに応じて向上する演出
+            if (state.sanitized) accuracyScore += 10;
+            if (state.imputed) accuracyScore += 15;
+            if (state.outliersRemoved) accuracyScore += 12;
+            if (state.encoded) accuracyScore += 10;
+            if (state.scaled) accuracyScore += 8;
+
+            if (purityScore < 80) accuracyScore -= 15; // データが汚いとペナルティ
+
+            // Max 99% (実務において100%はLeakageやOverfittingを疑うべきという暗黙のルールを演出)
+            accuracyScore = Math.max(0, Math.min(99, accuracyScore)); 
+
+            updateGauge('bar-purity', 'score-purity', Math.round(purityScore));
+            updateGauge('bar-acc', 'score-acc', accuracyScore);
+        }
+
+        function updateGauge(barId, textId, targetValue) {
+            const bar = document.getElementById(barId);
+            const text = document.getElementById(textId);
+            
+            bar.style.width = `${targetValue}%`;
+            
+            // 簡単な数字カウントアップアニメーション
+            let current = parseInt(text.innerText) || 0;
+            if (current === targetValue) return;
+            
+            const step = targetValue > current ? 1 : -1;
+            const timer = setInterval(() => {
+                current += step;
+                text.innerText = `${current}%`;
+                if (current === targetValue) clearInterval(timer);
+            }, 20);
+        }
+
+        // ----------------------------------------------------
+        // 4. データサイエンス風 前処理パイプライン
+        // ----------------------------------------------------
+
+        // 1. 文字列のサニタイズ (全角半角・記号除去)
+        function cleanseText() {
+            let changes = 0;
+            currentData = currentData.map(row => {
+                let newRow = { ...row };
+                ['Phone', 'Sales'].forEach(key => {
+                    if (newRow[key] && typeof newRow[key] === 'string') {
+                        let original = newRow[key];
+                        // 全角英数字→半角、全角ハイフン→半角ハイフン、全角カンマ→半角カンマ
+                        let converted = original.replace(/[Ａ-Ｚａ-ｚ０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+                                              .replace(/[−]/g, '-')
+                                              .replace(/[，]/g, ',');
+                        // 記号除去（数値化準備）
+                        if (key === 'Phone') converted = converted.replace(/-/g, '');
+                        if (key === 'Sales') converted = converted.replace(/,/g, '');
+
+                        if (original !== converted) {
+                            newRow[key] = converted;
+                            modifiedCells.add(`${newRow.id}-${key}`);
+                            changes++;
+                        }
+                    }
+                });
+                return newRow;
+            });
+
+            state.sanitized = true;
+            sysLog(`Executed sanitize_strings(). Fixed ${changes} dirty string formats.`, changes > 0 ? 'success' : 'warn');
+            renderTable();
+        }
+
+        // 2. 欠損値補完 (Mean Imputation)
+        function imputeMissing() {
+            // Ageの有効な数値を取得
+            const validAges = currentData.map(r => parseFloat(r.Age)).filter(a => !isNaN(a) && a > 0 && a <= 120);
+            if (validAges.length === 0) {
+                sysLog('Error: No valid data available to calculate mean.', 'err'); return;
+            }
+            
+            const meanAge = validAges.reduce((acc, val) => acc + val, 0) / validAges.length;
+            const imputedValue = Math.round(meanAge); // 整数に丸める
+
+            let changes = 0;
+            currentData = currentData.map(row => {
+                let newRow = { ...row };
+                if (newRow.Age === '' || newRow.Age === null || isNaN(parseFloat(newRow.Age))) {
+                    newRow.Age = imputedValue.toString();
+                    modifiedCells.add(`${newRow.id}-Age`);
+                    changes++;
+                }
+                return newRow;
+            });
+
+            state.imputed = true;
+            sysLog(`Applied SimpleImputer(strategy='mean'). Filled ${changes} NaNs with value: ${imputedValue}`, changes > 0 ? 'success' : 'warn');
+            renderTable();
+        }
+
+        // 3. 外れ値除去 (Z-score等を利用した想定だが、簡易的にロジックを組む)
+        function handleOutliers() {
+            const initialLen = currentData.length;
+            
+            // Ageの異常値、Salesの極端な異常値を除外
+            currentData = currentData.filter(row => {
+                const age = parseFloat(row.Age);
+                const sales = parseFloat(row.Sales);
+                
+                let isOutlier = false;
+                
+                if (state.scaled) {
+                    // StandardScaler適用済みなら、Z-score(標準偏差)の絶対値が3を超えるものを外れ値とする
+                    if (!isNaN(age) && Math.abs(age) > 3) isOutlier = true;
+                    if (!isNaN(sales) && Math.abs(sales) > 3) isOutlier = true;
+                } else {
+                    // 標準化前は、実数値ベースの論理チェック
+                    if (!isNaN(age) && (age < 0 || age > 120)) isOutlier = true;
+                    if (!isNaN(sales) && sales > 1000000) isOutlier = true; 
+                }
+                
+                return !isOutlier;
+            });
+
+            const removed = initialLen - currentData.length;
+            state.outliersRemoved = true;
+            sysLog(`Executed Outlier Detection. Dropped ${removed} rows violating logic bounds.`, removed > 0 ? 'success' : 'warn');
+            renderTable();
+        }
+
+        // 4. One-Hot Encoding (カテゴリ変数のダミー変数化)
+        function oneHotEncode() {
+            if (!currentCols.includes('Gender')) {
+                sysLog('Gender column already encoded or not found.', 'warn'); return;
+            }
+
+            // カテゴリのユニーク値を取得
+            const uniqueGenders = [...new Set(currentData.map(r => r.Gender || 'Unknown'))];
+            
+            currentData = currentData.map(row => {
+                let newRow = { ...row };
+                const g = newRow.Gender || 'Unknown';
+                
+                // 新しいカラムを作成して0/1を代入
+                uniqueGenders.forEach(cat => {
+                    const colName = `Gender_${cat}`;
+                    newRow[colName] = (g === cat) ? 1 : 0;
+                    if(g === cat) modifiedCells.add(`${newRow.id}-${colName}`);
+                });
+                
+                // 元のカラムを削除
+                delete newRow.Gender;
+                return newRow;
+            });
+
+            // currentColsの更新 (Genderを消して、Gender_XXXを挿入)
+            const idx = currentCols.indexOf('Gender');
+            currentCols.splice(idx, 1, ...uniqueGenders.map(c => `Gender_${c}`));
+            
+            state.encoded = true;
+            sysLog(`Applied OneHotEncoder to ['Gender']. Generated ${uniqueGenders.length} dummy variables.`, 'success');
+            renderTable();
+        }
+
+        // 5. StandardScaler (Z-score正規化)
+        function standardScale() {
+            let changes = 0;
+            ['Age', 'Sales'].forEach(col => {
+                if (!currentCols.includes(col)) return;
+
+                // 文字列から数値へ
+                const values = currentData.map(r => parseFloat(r[col])).filter(n => !isNaN(n));
+                if(values.length === 0) return;
+
+                const mean = values.reduce((a, b) => a + b, 0) / values.length;
+                const variance = values.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / values.length;
+                const stdDev = Math.sqrt(variance) || 1; // 0除算防止
+
+                currentData = currentData.map(row => {
+                    let newRow = { ...row };
+                    const val = parseFloat(newRow[col]);
+                    if (!isNaN(val)) {
+                        // 既にスケール済みかの簡易チェック(小数点を含んでいたらスキップ等もできるが今回は上書き)
+                        const scaledVal = (val - mean) / stdDev;
+                        // 明らかに変化した場合のみ記録
+                        if (Math.abs(val - scaledVal) > 0.001) {
+                            newRow[col] = scaledVal; 
+                            modifiedCells.add(`${newRow.id}-${col}`);
+                            changes++;
+                        }
+                    }
+                    return newRow;
+                });
+            });
+
+            if (changes > 0) {
+                state.scaled = true;
+                sysLog(`Applied StandardScaler. Standardized features to mean=0, std=1.`, 'success');
+                renderTable();
+            } else {
+                sysLog(`Standardization skipped or already scaled.`, 'warn');
+            }
+        }
+
+    </script>
+</body>
+</html>
